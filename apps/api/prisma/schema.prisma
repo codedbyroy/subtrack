@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RecurringItemType {
+  SUBSCRIPTION
+  BILL
+  MOBILE_RECHARGE
+}
+
+enum BillingCycle {
+  MONTHLY
+  YEARLY
+  CUSTOM_DAYS
+}
+
+model User {
+  id             String          @id @default(cuid())
+  email          String          @unique
+  passwordHash   String
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  refreshTokens  RefreshToken[]
+  recurringItems RecurringItem[]
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model RecurringItem {
+  id           String            @id @default(cuid())
+  userId       String
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  type         RecurringItemType
+  billingCycle BillingCycle
+  customDays   Int?
+  amount       Decimal           @db.Decimal(12, 2)
+  currency     String            @default("INR")
+  nextDueAt    DateTime
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  paymentLogs  PaymentLog[]
+  reminderLogs ReminderLog[]
+}
+
+model PaymentLog {
+  id              String        @id @default(cuid())
+  recurringItemId String
+  recurringItem   RecurringItem @relation(fields: [recurringItemId], references: [id], onDelete: Cascade)
+  amount          Decimal       @db.Decimal(12, 2)
+  paidAt          DateTime      @default(now())
+}
+
+model WebhookEvent {
+  id             String   @id @default(cuid())
+  stripeEventId  String   @unique @map("stripe_event_id")
+  idempotencyKey String   @unique @map("idempotency_key")
+  createdAt      DateTime @default(now())
+}
+
+model ReminderLog {
+  id              String        @id @default(cuid())
+  recurringItemId String
+  recurringItem   RecurringItem @relation(fields: [recurringItemId], references: [id], onDelete: Cascade)
+  channel         String
+  sentAt          DateTime      @default(now())
+}
