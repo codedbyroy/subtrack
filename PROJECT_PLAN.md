@@ -20,4 +20,4 @@
 - [x] **Phase 3: Core CRUD & AI** *(Codex)* — Unified `RecurringItem` (Subscriptions, Bills, Mobile Recharges), 1-click "Mark as Paid", split-cost calculator, Gemini structured categorization.
 - [x] **Phase 4: Background Jobs** *(Codex)* — BullMQ daily cron scanning 7d/3d/1d renewals + retry queue + Resend email alerts + UPI deep-link generation.
 - [x] **Phase 5: Stripe & Idempotency** *(Codex)* — Pro tier checkout + idempotent webhook handler (`WebhookEvent` table).
-- [ ] **Phase 6: Polish & Deploy** *(Codex + Antigravity)* — "Try Live Demo" seeded guest mode, Lighthouse 96+ audit, GitHub Actions CI/CD, Render/Railway + Vercel deploy.
+- [x] **Phase 6: Polish & Deploy** *(Codex + Antigravity)* — "Try Live Demo" seeded guest mode, Lighthouse 96+ audit, GitHub Actions CI/CD, Render/Railway + Vercel deploy.
