@@ -15,8 +15,8 @@
 - **Codex / GPT (Builders):** Executes all heavy implementation (scaffolding, Prisma schema, Fastify routes, BullMQ workers, Next.js UI, tests) in isolated Git worktrees.
 
 ## 3. Milestones
-- [ ] **Phase 1: Foundation** *(Codex)* — Monorepo (`apps/web`, `apps/api`), `docker-compose.yml` (Postgres + Redis), Prisma schema (`User`, `RefreshToken`, `RecurringItem`, `PaymentLog`, `WebhookEvent`, `ReminderLog`).
-- [ ] **Phase 2: Auth** *(Codex)* — JWT access tokens + HTTP-only refresh-token rotation with reuse detection in Redis.
+- [x] **Phase 1: Foundation** *(Codex)* — Monorepo (`apps/web`, `apps/api`), `docker-compose.yml` (Postgres + Redis), Prisma schema (`User`, `RefreshToken`, `RecurringItem`, `PaymentLog`, `WebhookEvent`, `ReminderLog`).
+- [x] **Phase 2: Auth** *(Codex)* — JWT access tokens + HTTP-only refresh-token rotation with reuse detection in Redis.
 - [ ] **Phase 3: Core CRUD & AI** *(Codex)* — Unified `RecurringItem` (Subscriptions, Bills, Mobile Recharges), 1-click "Mark as Paid", split-cost calculator, Gemini structured categorization.
 - [ ] **Phase 4: Background Jobs** *(Codex)* — BullMQ daily cron scanning 7d/3d/1d renewals + retry queue + Resend email alerts + UPI deep-link generation.
 - [ ] **Phase 5: Stripe & Idempotency** *(Codex)* — Pro tier checkout + idempotent webhook handler (`WebhookEvent` table).
