@@ -83,4 +83,10 @@ model ReminderLog {
   recurringItem   RecurringItem @relation(fields: [recurringItemId], references: [id], onDelete: Cascade)
   channel         String
   sentAt          DateTime      @default(now())
+  dueAt           DateTime?
+  windowDays      Int?
+  status          String        @default("sent")
+  error           String?
+
+  @@unique([recurringItemId, dueAt, windowDays])
 }

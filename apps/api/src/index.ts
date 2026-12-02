@@ -1,6 +1,7 @@
 import Fastify from "fastify";
 import cookie from "@fastify/cookie";
 import { authRoutes } from "./routes/auth";
+import { reminderRoutes } from "./routes/reminders";
 import { itemRoutes } from "./routes/items";
 
 const app = Fastify({ logger: true });
@@ -8,6 +9,7 @@ const app = Fastify({ logger: true });
 app.register(cookie);
 app.register(authRoutes);
 app.register(itemRoutes);
+app.register(reminderRoutes);
 
 app.get("/health", async () => ({ ok: true }));
 
