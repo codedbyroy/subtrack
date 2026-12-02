@@ -32,10 +32,14 @@ model User {
 model RefreshToken {
   id        String   @id @default(cuid())
   tokenHash String   @unique
+  familyId  String
+  revokedAt DateTime?
   expiresAt DateTime
   createdAt DateTime @default(now())
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([familyId])
 }
 
 model RecurringItem {
