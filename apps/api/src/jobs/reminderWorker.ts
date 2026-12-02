@@ -43,7 +43,11 @@ export function createReminderWorker(db: PrismaClient) {
   worker.on("failed", async (job, error) => {
     if (!job || job.attemptsMade < (job.opts.attempts ?? 1)) return;
     console.error("Reminder scan exhausted retries", error);
-    // Failed scans have no single item to attach to a ReminderLog.
+    try {
+      await db.reminderLog.create({ data: { channel: "worker", status: "FAILED", error: error.message } });
+    } catch (logError) {
+      console.error("Failed to persist reminder dead-letter", logError);
+    }
   });
   return worker;
 }

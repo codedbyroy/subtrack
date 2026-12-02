@@ -23,3 +23,24 @@ test("email falls back to console without a key", async () => {
   try { assert.equal(await sendEmail("demo@example.com", "Reminder", "Due soon"), "console"); }
   finally { if (key !== undefined) process.env.RESEND_API_KEY = key; }
 });
+
+test("repeated scans do not send duplicate reminders", async () => {
+  const { scanUpcomingRenewals } = await import("../src/jobs/reminderWorker");
+  const { Prisma } = await import("@prisma/client");
+  let created = false;
+  let sent = 0;
+  const db = {
+    recurringItem: { findMany: async () => [{ id: "item", nextDueAt: new Date("2026-12-04T00:00:00Z"), name: "Bill", currency: "INR", amount: 10, user: { email: "test@example.com" } }] },
+    reminderLog: {
+      create: async () => { if (created) throw new Prisma.PrismaClientKnownRequestError("duplicate", { code: "P2002", clientVersion: "test" }); created = true; return { id: "log" }; },
+      update: async () => { sent++; },
+    },
+  };
+  const key = process.env.RESEND_API_KEY;
+  delete process.env.RESEND_API_KEY;
+  try {
+    assert.equal((await scanUpcomingRenewals(db as never, new Date("2026-12-03T00:00:00Z"))).sent, 1);
+    assert.equal((await scanUpcomingRenewals(db as never, new Date("2026-12-03T00:00:00Z"))).sent, 0);
+    assert.equal(sent, 1);
+  } finally { if (key !== undefined) process.env.RESEND_API_KEY = key; }
+});

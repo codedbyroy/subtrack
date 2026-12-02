@@ -22,6 +22,7 @@ enum BillingCycle {
 model User {
   id             String          @id @default(cuid())
   email          String          @unique
+  plan           String          @default("FREE")
   passwordHash   String
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
@@ -75,12 +76,13 @@ model WebhookEvent {
   stripeEventId  String   @unique @map("stripe_event_id")
   idempotencyKey String   @unique @map("idempotency_key")
   createdAt      DateTime @default(now())
+  status         String   @default("PENDING")
 }
 
 model ReminderLog {
   id              String        @id @default(cuid())
-  recurringItemId String
-  recurringItem   RecurringItem @relation(fields: [recurringItemId], references: [id], onDelete: Cascade)
+  recurringItemId String?
+  recurringItem   RecurringItem? @relation(fields: [recurringItemId], references: [id], onDelete: Cascade)
   channel         String
   sentAt          DateTime      @default(now())
   dueAt           DateTime?
