@@ -18,6 +18,6 @@
 - [x] **Phase 1: Foundation** *(Codex)* — Monorepo (`apps/web`, `apps/api`), `docker-compose.yml` (Postgres + Redis), Prisma schema (`User`, `RefreshToken`, `RecurringItem`, `PaymentLog`, `WebhookEvent`, `ReminderLog`).
 - [x] **Phase 2: Auth** *(Codex)* — JWT access tokens + HTTP-only refresh-token rotation with reuse detection in Redis.
 - [x] **Phase 3: Core CRUD & AI** *(Codex)* — Unified `RecurringItem` (Subscriptions, Bills, Mobile Recharges), 1-click "Mark as Paid", split-cost calculator, Gemini structured categorization.
-- [ ] **Phase 4: Background Jobs** *(Codex)* — BullMQ daily cron scanning 7d/3d/1d renewals + retry queue + Resend email alerts + UPI deep-link generation.
+- [x] **Phase 4: Background Jobs** *(Codex)* — BullMQ daily cron scanning 7d/3d/1d renewals + retry queue + Resend email alerts + UPI deep-link generation.
 - [ ] **Phase 5: Stripe & Idempotency** *(Codex)* — Pro tier checkout + idempotent webhook handler (`WebhookEvent` table).
 - [ ] **Phase 6: Polish & Deploy** *(Codex + Antigravity)* — "Try Live Demo" seeded guest mode, Lighthouse 96+ audit, GitHub Actions CI/CD, Render/Railway + Vercel deploy.
