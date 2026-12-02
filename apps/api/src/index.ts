@@ -1,11 +1,13 @@
 import Fastify from "fastify";
 import cookie from "@fastify/cookie";
 import { authRoutes } from "./routes/auth";
+import { itemRoutes } from "./routes/items";
 
 const app = Fastify({ logger: true });
 
 app.register(cookie);
 app.register(authRoutes);
+app.register(itemRoutes);
 
 app.get("/health", async () => ({ ok: true }));
 

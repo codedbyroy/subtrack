@@ -47,6 +47,9 @@ model RecurringItem {
   userId       String
   user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   name         String
+  category     String            @default("Other")
+  splitCount   Int               @default(1)
+  lastUsedAt   DateTime?
   type         RecurringItemType
   billingCycle BillingCycle
   customDays   Int?
