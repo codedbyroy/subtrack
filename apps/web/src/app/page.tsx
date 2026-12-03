@@ -8,7 +8,16 @@ import { api } from "../lib/api";
 
 export default function Home() {
   const router = useRouter(); const [mode, setMode] = useState<"login" | "register">("login"); const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
-  async function signIn(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setBusy(true); setError(""); const data = new FormData(event.currentTarget); try { const result = await api<{ accessToken: string }>(`/auth/${mode}`, { method: "POST", body: JSON.stringify({ email: data.get("email"), password: data.get("password") }) }); sessionStorage.setItem("accessToken", result.accessToken); sessionStorage.removeItem("offlineDemo"); router.push("/dashboard"); } catch (err) { setError(err instanceof Error ? err.message : "Sign in failed"); } finally { setBusy(false); } }
+  async function signIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setError("");
+    const data = new FormData(event.currentTarget);
+    const email = String(data.get("email") ?? "").trim();
+    const password = String(data.get("password") ?? "");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError("Please enter a valid email address."); return; }
+    if (password.length < 8) { setError("Password must be at least 8 characters."); return; }
+    setBusy(true);
+    try { const result = await api<{ accessToken: string }>(`/auth/${mode}`, { method: "POST", body: JSON.stringify({ email, password }) }); sessionStorage.setItem("accessToken", result.accessToken); sessionStorage.removeItem("offlineDemo"); router.push("/dashboard"); } catch (err) { setError(err instanceof Error ? err.message : "Sign in failed"); } finally { setBusy(false); }
+  }
   async function demo() { setBusy(true); setError(""); try { const result = await api<{ accessToken: string }>("/auth/demo", { method: "POST" }); sessionStorage.setItem("accessToken", result.accessToken); sessionStorage.removeItem("offlineDemo"); } catch (err) { if (!(err instanceof TypeError)) { setError(err instanceof Error ? err.message : "Demo unavailable"); setBusy(false); return; } sessionStorage.removeItem("accessToken"); sessionStorage.setItem("offlineDemo", "true"); sessionStorage.removeItem("demoItems"); } router.push("/dashboard"); }
   const [mascot, setMascot] = useState<"idle" | "happy" | "typing" | "celebrate">("idle");
   return <main className="landing min-h-screen overflow-hidden">

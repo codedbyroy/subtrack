@@ -7,6 +7,7 @@ import { signAccessToken, verifyToken } from "../auth/jwt";
 import { requireAuth } from "../auth/middleware";
 import { RefreshStore } from "../auth/refreshStore";
 import { getRedisUrl } from "../lib/redisUrl";
+import { sendEmail } from "../services/notifications";
 
 export async function authRoutes(app: FastifyInstance) {
   const db = new PrismaClient();
@@ -45,6 +46,7 @@ export async function authRoutes(app: FastifyInstance) {
     if (!input) return reply.code(400).send({ error: "Invalid credentials" });
     try {
       const user = await db.user.create({ data: { email: input.email, passwordHash: await hashPassword(input.password) } });
+      void sendEmail(user.email, "Welcome to SubTrack — Email Alerts Active", "Your SubTrack account is ready! Email reminders are enabled for 7 days before, 3 days before, and on the due date. You can turn them off anytime in Alerts.").catch(() => {});
       cookie(reply, await store.issue(user.id));
       return reply.code(201).send({ accessToken: signAccessToken(user.id) });
     } catch (error: any) { if (error.code === "P2002") return reply.code(409).send({ error: "Email already registered" }); throw error; }

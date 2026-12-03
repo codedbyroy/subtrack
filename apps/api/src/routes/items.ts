@@ -3,6 +3,7 @@ import { PrismaClient, Prisma } from "@prisma/client";
 import { requireAuth } from "../auth/middleware";
 import { categorize } from "../services/categorizer";
 import { advanceDueDate, calculateInsights, userShareAmount } from "../services/insights";
+import { scanUpcomingRenewals } from "../jobs/reminderWorker";
 
 const types = ["SUBSCRIPTION", "BILL", "MOBILE_RECHARGE"] as const;
 const cycles = ["MONTHLY", "YEARLY", "CUSTOM_DAYS"] as const;
@@ -34,6 +35,7 @@ export async function itemRoutes(app: FastifyInstance) {
     const data = validate({ currency: "INR", splitCount: 1, lastUsedAt: null, billingCycle: "MONTHLY", ...classification, ...body });
     if (!data) return reply.code(400).send({ error: "Invalid item" });
     const item = await db.recurringItem.create({ data: { ...data, userId: req.userId } });
+    void scanUpcomingRenewals(db, new Date(), req.userId).catch(() => {});
     return reply.code(201).send({ ...item, userShareAmount: userShareAmount(item) });
   });
   app.patch<{ Params: { id: string } }>("/items/:id", async (req, reply) => {
