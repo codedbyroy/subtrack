@@ -1,67 +1,80 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { createAvatar } from "@dicebear/core";
-import { thumbs } from "@dicebear/collection";
 
 export type MascotState = "idle" | "happy" | "typing" | "celebrate";
 
-const mascotSeeds: Record<MascotState, string> = {
-  idle: "SubTrack-Buddy-Idle",
-  typing: "SubTrack-Buddy-Focus",
-  happy: "SubTrack-Buddy-Happy",
-  celebrate: "SubTrack-Buddy-Party",
-};
+const cards = [
+  { name: "Netflix 4K", tag: "Split 4 ways", amount: "₹162", due: "Due in 4d", accent: "from-amber-500/30 to-orange-600/20", dot: "bg-amber-400" },
+  { name: "Jio 299", tag: "28-day cycle", amount: "₹299", due: "7d alert on", accent: "from-orange-500/25 to-rose-500/20", dot: "bg-orange-400" },
+  { name: "BESCOM Power", tag: "UPI ready ⚡", amount: "₹1,450", due: "Auto-tracked", accent: "from-emerald-500/25 to-amber-500/20", dot: "bg-emerald-400" },
+];
 
 export function PlayfulMascot({ state = "idle", compact = false }: { state?: MascotState; compact?: boolean }) {
   const reduced = useReducedMotion();
-  const [playful, setPlayful] = useState(false);
-  const cheering = playful || state === "happy" || state === "celebrate";
-  const activeState: MascotState = playful ? "celebrate" : state;
-  const avatarUri = useMemo(
-    () =>
-      createAvatar(thumbs, {
-        seed: mascotSeeds[activeState],
-        size: compact ? 80 : 280,
-        radius: 50,
-        backgroundColor: ["f59e0b", "ea580c", "fbbf24"],
-        backgroundType: ["gradientLinear"],
-      }).toDataUri(),
-    [activeState, compact]
-  );
+  const [active, setActive] = useState(0);
+
+  if (compact) {
+    return (
+      <motion.div
+        className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-amber-400/30 bg-gradient-to-br from-amber-500/20 to-orange-600/20 text-amber-300 shadow-[0_0_24px_rgba(245,158,11,0.25)]"
+        animate={reduced ? {} : { scale: state === "celebrate" ? [1, 1.15, 1] : [1, 1.04, 1] }}
+        transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+        aria-hidden="true"
+      >
+        <span className="text-lg font-black">₹</span>
+      </motion.div>
+    );
+  }
 
   return (
-    <div className={`relative mx-auto flex shrink-0 items-center justify-center ${compact ? "h-16 w-16" : "h-64 w-64 sm:h-80 sm:w-80"}`} aria-hidden="true">
-      <div className="absolute inset-4 rounded-full bg-amber-500/20 blur-2xl" />
+    <div className="relative mx-auto flex h-72 w-full max-w-sm items-center justify-center sm:h-80" aria-hidden="true">
       <motion.div
-        className="relative flex h-full w-full cursor-pointer items-center justify-center"
-        onHoverStart={() => setPlayful(true)}
-        onHoverEnd={() => setPlayful(false)}
-        onTapStart={() => setPlayful(true)}
-        onTap={() => setPlayful(false)}
-        onTapCancel={() => setPlayful(false)}
-        animate={
-          reduced
-            ? {}
-            : cheering
-              ? { y: [0, -16, 0], scaleX: [1, 0.94, 1.06, 1], scaleY: [1, 1.08, 0.94, 1], rotate: [0, -5, 5, 0] }
-              : { y: [0, -8, 0], rotate: state === "typing" ? [-3, 3, -3] : [0, 1.5, 0, -1.5, 0] }
-        }
-        transition={cheering ? { duration: 0.6, repeat: Infinity } : { duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <img
-          src={avatarUri}
-          alt=""
-          className="h-[84%] w-[84%] rounded-full border-2 border-amber-300/40 shadow-[0_18px_45px_rgba(234,88,12,0.35)]"
-        />
-        {cheering && !reduced && (
-          <>
-            <motion.span className="absolute top-2 left-3 text-xl text-amber-300" animate={{ y: [0, -12, 0], scale: [0.8, 1.25, 0.8] }} transition={{ duration: 1, repeat: Infinity }}>✦</motion.span>
-            <motion.span className="absolute right-3 bottom-4 text-xl text-orange-300" animate={{ y: [0, -12, 0], scale: [0.8, 1.25, 0.8] }} transition={{ duration: 1, delay: 0.25, repeat: Infinity }}>✦</motion.span>
-          </>
-        )}
-      </motion.div>
+        className="absolute h-52 w-52 rounded-full bg-amber-500/20 blur-3xl"
+        animate={reduced ? {} : { scale: state === "typing" ? 1.15 : [1, 1.12, 1], opacity: [0.45, 0.8, 0.45] }}
+        transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <div className="relative h-56 w-full">
+        {cards.map((card, i) => {
+          const offset = (i - active + cards.length) % cards.length;
+          const isFront = offset === 0;
+          return (
+            <motion.button
+              type="button"
+              key={card.name}
+              onClick={() => setActive((active + 1) % cards.length)}
+              className={`absolute inset-x-4 top-6 rounded-2xl border border-white/15 bg-gradient-to-br ${card.accent} bg-[#141418]/95 p-5 text-left shadow-2xl backdrop-blur-md transition-colors hover:border-amber-400/50`}
+              animate={
+                reduced
+                  ? {}
+                  : {
+                      y: offset * 18 + (isFront ? -6 : 0),
+                      scale: 1 - offset * 0.06,
+                      rotate: offset === 0 ? 0 : offset === 1 ? -3 : 3,
+                      zIndex: cards.length - offset,
+                      opacity: 1 - offset * 0.18,
+                    }
+              }
+              whileHover={reduced ? {} : { y: offset * 18 - 10, scale: 1.02 - offset * 0.05 }}
+              transition={{ type: "spring", stiffness: 320, damping: 22 }}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className={`h-2.5 w-2.5 rounded-full ${card.dot}`} />
+                  <span className="text-sm font-bold text-stone-100">{card.name}</span>
+                </div>
+                <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-200">{card.tag}</span>
+              </div>
+              <div className="mt-5 flex items-end justify-between">
+                <span className="text-3xl font-extrabold tracking-tight text-white tabular-nums">{card.amount}</span>
+                <span className="text-xs text-stone-300">{card.due}</span>
+              </div>
+              <p className="mt-3 text-[11px] text-stone-400">Click card to cycle stack ↻</p>
+            </motion.button>
+          );
+        })}
+      </div>
     </div>
   );
 }
