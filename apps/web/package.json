@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@dicebear/collection": "^9.4.2",
+    "@dicebear/core": "^9.4.3",
     "@formkit/auto-animate": "^0.11.0",
     "@number-flow/react": "^0.6.2",
     "canvas-confetti": "^1.9.4",

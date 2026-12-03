@@ -1,45 +1,69 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { createAvatar } from "@dicebear/core";
+import { thumbs } from "@dicebear/collection";
 
 export type MascotState = "idle" | "happy" | "typing" | "celebrate";
 
+const mascotSeeds: Record<MascotState, string> = {
+  idle: "SubTrack-Buddy-Idle",
+  typing: "SubTrack-Buddy-Focus",
+  happy: "SubTrack-Buddy-Happy",
+  celebrate: "SubTrack-Buddy-Party",
+};
+
 export function PlayfulMascot({ state = "idle", compact = false }: { state?: MascotState; compact?: boolean }) {
   const reduced = useReducedMotion();
-  const [pointer, setPointer] = useState({ x: 0, y: 0 });
   const [playful, setPlayful] = useState(false);
-  useEffect(() => {
-    if (reduced) return;
-    const move = (event: PointerEvent) => setPointer({ x: (event.clientX / window.innerWidth - .5) * 6, y: (event.clientY / window.innerHeight - .5) * 5 });
-    window.addEventListener("pointermove", move);
-    return () => window.removeEventListener("pointermove", move);
-  }, [reduced]);
   const cheering = playful || state === "happy" || state === "celebrate";
-  return <div className={`relative mx-auto shrink-0 ${compact ? "h-20 w-20" : "h-72 w-full max-w-md sm:h-96"}`} aria-hidden="true">
-    <motion.div className="absolute inset-[8%] flex items-center justify-center" onHoverStart={() => setPlayful(true)} onHoverEnd={() => setPlayful(false)} onTapStart={() => setPlayful(true)} onTap={() => setPlayful(false)} onTapCancel={() => setPlayful(false)}
-      animate={reduced ? {} : cheering ? { y: [0, -18, 0], scaleX: [1, .94, 1.06, 1], scaleY: [1, 1.08, .94, 1], rotate: [0, -4, 4, 0] } : { y: [0, -7, 0], rotate: state === "typing" ? -6 : 0 }}
-      transition={cheering ? { duration: .6, repeat: Infinity } : { y: { duration: 3, repeat: Infinity, ease: "easeInOut" }, rotate: { duration: .3 } }}>
-      <svg viewBox="0 0 240 220" className="h-full w-full overflow-visible" fill="none">
-        <defs><linearGradient id={compact ? "copper-small" : "copper"} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f9bd78"/><stop offset=".55" stopColor="#c77742"/><stop offset="1" stopColor="#8b482f"/></linearGradient></defs>
-        <ellipse cx="120" cy="205" rx="65" ry="8" fill="#342823" opacity=".16" />
-        <path d="M84 177l-8 20m80-20 8 20" stroke="#352b29" strokeWidth="9" strokeLinecap="round" />
-        <motion.g animate={reduced ? {} : { rotate: cheering ? [0, -22, 8, -22, 0] : 0 }} transition={{ duration: .7, repeat: cheering ? Infinity : 0 }} style={{ originX: "52px", originY: "115px" }}><path d="M54 115 Q26 118 25 91" stroke="#352b29" strokeWidth="10" strokeLinecap="round"/><circle cx="25" cy="88" r="9" fill="#eaa06b" stroke="#352b29" strokeWidth="4"/></motion.g>
-        <motion.g animate={reduced ? {} : { rotate: cheering ? [0, 24, -8, 24, 0] : 0 }} transition={{ duration: .7, repeat: cheering ? Infinity : 0 }} style={{ originX: "186px", originY: "115px" }}><path d="M184 115 Q213 118 215 91" stroke="#352b29" strokeWidth="10" strokeLinecap="round"/><circle cx="215" cy="88" r="9" fill="#eaa06b" stroke="#352b29" strokeWidth="4"/></motion.g>
-        <path d="M120 48V31" stroke="#70412e" strokeWidth="6" strokeLinecap="round"/><circle cx="120" cy="22" r="19" fill="#ffd76a" opacity=".3"/><circle cx="120" cy="22" r="13" fill="#ffd76a" stroke="#70412e" strokeWidth="4"/><text x="120" y="28" textAnchor="middle" fontSize="17" fontWeight="bold" fill="#8b482f">₹</text>
-        <rect x="48" y="48" width="144" height="134" rx="34" fill={`url(#${compact ? "copper-small" : "copper"})`} stroke="#352b29" strokeWidth="6"/>
-        <path d="M52 88h136v52c0 22-16 38-37 38H89c-21 0-37-16-37-38V88Z" fill="#302a2c"/><path d="M53 88h134" stroke="#352b29" strokeWidth="6"/>
-        <rect x="169" y="119" width="31" height="24" rx="9" fill="#d78b54" stroke="#352b29" strokeWidth="4"/><circle cx="184" cy="131" r="3" fill="#352b29"/>
-        <motion.g animate={reduced ? {} : { scaleY: [1, 1, .12, 1, 1] }} transition={{ duration: 4.3, times: [0, .87, .9, .94, 1], repeat: Infinity }} style={{ originY: "111px" }}>
-          <circle cx="94" cy="110" r="15" fill="#fff9eb"/><circle cx="145" cy="110" r="15" fill="#fff9eb"/>
-          <g transform={`translate(${pointer.x} ${state === "typing" ? 3 : pointer.y})`}><circle cx="94" cy="110" r="8" fill="#241d20"/><circle cx="145" cy="110" r="8" fill="#241d20"/><circle cx="97" cy="107" r="3" fill="white"/><circle cx="148" cy="107" r="3" fill="white"/></g>
-        </motion.g>
-        <ellipse cx="72" cy="133" rx="10" ry="6" fill="#f48c88" opacity=".8"/><ellipse cx="165" cy="133" rx="10" ry="6" fill="#f48c88" opacity=".8"/>
-        {state === "typing" && !cheering ? <circle cx="120" cy="140" r="5" fill="#ffd3ac"/> : <path d={cheering ? "M105 138 Q120 160 135 138 Z" : "M109 138 Q120 148 131 138"} fill={cheering ? "#ffd3ac" : "none"} stroke="#ffd3ac" strokeWidth="4" strokeLinecap="round"/>}
-        {cheering && !reduced && [[30,50],[205,45],[35,160],[207,165]].map(([x,y], i) => <motion.text key={i} x={x} y={y} fill="#ffbd54" fontSize="22" animate={{ y: [y, y - 14, y], opacity: [.4, 1, .4], scale: [.7, 1.2, .7] }} transition={{ duration: 1.1, delay: i * .15, repeat: Infinity }}>✦</motion.text>)}
-      </svg>
-    </motion.div>
-  </div>;
+  const activeState: MascotState = playful ? "celebrate" : state;
+  const avatarUri = useMemo(
+    () =>
+      createAvatar(thumbs, {
+        seed: mascotSeeds[activeState],
+        size: compact ? 80 : 280,
+        radius: 50,
+        backgroundColor: ["f59e0b", "ea580c", "fbbf24"],
+        backgroundType: ["gradientLinear"],
+      }).toDataUri(),
+    [activeState, compact]
+  );
+
+  return (
+    <div className={`relative mx-auto flex shrink-0 items-center justify-center ${compact ? "h-16 w-16" : "h-64 w-64 sm:h-80 sm:w-80"}`} aria-hidden="true">
+      <div className="absolute inset-4 rounded-full bg-amber-500/20 blur-2xl" />
+      <motion.div
+        className="relative flex h-full w-full cursor-pointer items-center justify-center"
+        onHoverStart={() => setPlayful(true)}
+        onHoverEnd={() => setPlayful(false)}
+        onTapStart={() => setPlayful(true)}
+        onTap={() => setPlayful(false)}
+        onTapCancel={() => setPlayful(false)}
+        animate={
+          reduced
+            ? {}
+            : cheering
+              ? { y: [0, -16, 0], scaleX: [1, 0.94, 1.06, 1], scaleY: [1, 1.08, 0.94, 1], rotate: [0, -5, 5, 0] }
+              : { y: [0, -8, 0], rotate: state === "typing" ? [-3, 3, -3] : [0, 1.5, 0, -1.5, 0] }
+        }
+        transition={cheering ? { duration: 0.6, repeat: Infinity } : { duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+      >
+        <img
+          src={avatarUri}
+          alt=""
+          className="h-[84%] w-[84%] rounded-full border-2 border-amber-300/40 shadow-[0_18px_45px_rgba(234,88,12,0.35)]"
+        />
+        {cheering && !reduced && (
+          <>
+            <motion.span className="absolute top-2 left-3 text-xl text-amber-300" animate={{ y: [0, -12, 0], scale: [0.8, 1.25, 0.8] }} transition={{ duration: 1, repeat: Infinity }}>✦</motion.span>
+            <motion.span className="absolute right-3 bottom-4 text-xl text-orange-300" animate={{ y: [0, -12, 0], scale: [0.8, 1.25, 0.8] }} transition={{ duration: 1, delay: 0.25, repeat: Infinity }}>✦</motion.span>
+          </>
+        )}
+      </motion.div>
+    </div>
+  );
 }
 
 const words = ["subscriptions.", "mobile recharges.", "utility bills.", "shared plans."];
