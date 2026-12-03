@@ -17,7 +17,7 @@ export async function scanUpcomingRenewals(db: PrismaClient, now = new Date(), u
   let sent = 0;
   for (const item of items) {
     const windowDays = reminderWindow(item.nextDueAt, now);
-    if (windowDays === null) continue;
+    if (windowDays === null || !(item.user.reminderDays ?? [7, 3, 0]).includes(windowDays) || item.user.notifyEmail === false) continue;
     const key = { recurringItemId: item.id, dueAt: item.nextDueAt, windowDays };
     let log;
     try {
