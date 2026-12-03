@@ -17,7 +17,7 @@ export function PlayfulMascot({ state = "idle", compact = false }: { state?: Mas
   ];
   return <div className={`relative mx-auto ${compact ? "h-20 w-20" : "h-72 w-full max-w-md sm:h-96"}`} aria-hidden="true">
     {!compact && stickers.map(({ Icon, className, delay }) => <motion.div key={delay} className={`absolute z-10 flex h-14 w-14 items-center justify-center rounded-2xl border-[3px] border-[#352b29] shadow-[0_5px_0_#352b29] sm:h-16 sm:w-16 ${className}`} animate={reduced ? {} : { y: [0, -10, 0], rotate: [-5, 5, -5] }} transition={{ duration: 3, delay, repeat: Infinity, ease: "easeInOut" }} whileHover={reduced ? {} : { scale: 1.15, rotate: 15 }}><Icon size={28} strokeWidth={2.5} /></motion.div>)}
-    <motion.div className="absolute inset-[12%] flex items-center justify-center" animate={reduced ? {} : { y: state === "celebrate" ? [0, -22, 0] : [0, -10, 0], rotate: state === "typing" ? -5 : state === "happy" ? 5 : 0 }} transition={state === "celebrate" ? { duration: .45, repeat: Infinity } : { y: { duration: 3, repeat: Infinity, ease: "easeInOut" }, rotate: spring }} whileHover={reduced ? {} : { scaleX: 1.08, scaleY: .92 }} whileTap={reduced ? {} : { scaleX: 1.15, scaleY: .85 }}>
+    <motion.div className="absolute inset-[12%] flex items-center justify-center" animate={reduced ? {} : { y: state === "celebrate" ? [0, -22, 0] : [0, -10, 0], scale: [1, 1.035, 1], rotate: state === "typing" ? -5 : state === "happy" ? 5 : 0 }} transition={state === "celebrate" ? { duration: .45, repeat: Infinity } : { y: { duration: 3, repeat: Infinity, ease: "easeInOut" }, rotate: spring }} whileHover={reduced ? {} : { rotate: 360, y: -25, scale: 1.08, transition: { duration: .7 } }} whileTap={reduced ? {} : { rotate: 360, y: -35, scale: 1.12, transition: { duration: .5 } }}>
       <svg viewBox="0 0 240 220" className="h-full w-full overflow-visible" fill="none">
         <ellipse cx="120" cy="200" rx="76" ry="10" fill="#342823" opacity=".14" />
         <path d="M45 88c-15-5-24 5-21 18M195 88c15-5 24 5 21 18M80 174l-9 19M160 174l9 19" stroke="#352b29" strokeWidth="8" strokeLinecap="round" />
@@ -58,4 +58,20 @@ export function TypewriterText() {
 export function HoverSticker({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   const reduced = useReducedMotion();
   return <motion.span aria-hidden="true" className={`absolute z-10 inline-flex whitespace-nowrap rounded-full border-2 border-[#744630] bg-[#ffd59a] px-2 py-1 text-xs font-black leading-none text-[#633c2b] shadow-[0_3px_0_#a45e36] ${className}`} animate={reduced ? {} : { y: [0, -5, 0], rotate: [-5, -2, -5] }} transition={{ y: { duration: 3, delay, repeat: Infinity, ease: "easeInOut" }, rotate: { duration: 3, delay, repeat: Infinity, ease: "easeInOut" }, default: { type: "spring", stiffness: 420, damping: 14 } }} whileHover={reduced ? {} : { scale: 1.22, rotate: 12, y: -4 }}>{children}</motion.span>;
+}
+
+export function FloatingBackdrop() {
+  const reduced = useReducedMotion();
+  const stickers = ["₹", "⚡", "🔔", "🎬"];
+  return <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+    {["left-[-8%] top-[5%] bg-amber-500/10", "right-[-8%] top-[35%] bg-orange-500/10", "left-[30%] bottom-[-15%] bg-amber-600/10"].map((position, i) => <motion.div key={position} className={`absolute h-80 w-80 rounded-full blur-3xl ${position}`} animate={reduced ? {} : { x: [0, 45, 0], y: [0, -35, 0], scale: [1, 1.15, 1] }} transition={{ duration: 12 + i * 3, repeat: Infinity, ease: "easeInOut" }} />)}
+    {stickers.map((sticker, i) => <motion.span key={sticker} className="absolute flex h-10 w-10 items-center justify-center rounded-xl border-2 border-amber-700/20 bg-amber-300/20 text-xl shadow-lg" style={{ left: `${12 + i * 24}%`, top: `${18 + (i % 2) * 48}%` }} animate={reduced ? {} : { y: [0, -25, 0], rotate: [-10, 10, -10] }} transition={{ duration: 5 + i, repeat: Infinity, ease: "easeInOut" }}>{sticker}</motion.span>)}
+  </div>;
+}
+export function BrandMarquee() {
+  const brands = ["Netflix ₹649", "Jio ₹299", "Swiggy One ₹149", "BESCOM ₹1,450", "Airtel Wi-Fi ₹799", "Spotify ₹119"];
+  return <div className="brand-marquee relative overflow-hidden border-y border-[#e8dccb] py-4" aria-label={brands.join(", ")}>
+    <style>{`@keyframes brand-scroll { to { transform: translateX(-50%); } } .brand-track { animation: brand-scroll 28s linear infinite; } .brand-marquee:hover .brand-track { animation-play-state: paused; } @media (prefers-reduced-motion: reduce) { .brand-track { animation: none; } }`}</style>
+    <div aria-hidden="true" className="brand-track flex w-max">{[0, 1].map(copy => <div key={copy} className="flex shrink-0 items-center">{brands.map(brand => <span key={brand} className="mx-3 rounded-full border-2 border-[#e8dccb] bg-white/70 px-5 py-2 text-sm font-bold text-[#805338]">✦ {brand}</span>)}</div>)}</div>
+  </div>;
 }
