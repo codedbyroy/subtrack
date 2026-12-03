@@ -4,7 +4,7 @@ export type Insights = { monthlyTotal: number; wastedSpend: number; splitSavings
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = typeof window !== "undefined" ? sessionStorage.getItem("accessToken") : null;
-  const response = await fetch(`${API_URL}${path}`, { ...options, credentials: "include", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers } });
+  const response = await fetch(`${API_URL}${path}`, { ...options, credentials: "include", headers: { ...(options.body !== undefined ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers } });
   if (!response.ok) { const body = await response.json().catch(() => ({})); throw new Error(body.error || `Request failed (${response.status})`); }
   return response.status === 204 ? undefined as T : response.json();
 }
