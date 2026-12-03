@@ -47,7 +47,8 @@ body { font-variant-numeric: tabular-nums; }
 .spotlight-card::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(350px circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%), rgba(234, 110, 42, .18), transparent 70%); opacity: 0; transition: opacity .25s; }
 .spotlight-card:hover::before { opacity: 1; }
 .spotlight-content { position: relative; z-index: 1; height: 100%; }
-.border-beam::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; background: conic-gradient(from var(--beam-angle), transparent 0 75%, #ea8a42 85%, transparent 95%); mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; animation: border-beam-spin 5s linear infinite; }
+.border-beam::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; opacity: 0; transition: opacity .25s ease; background: conic-gradient(from var(--beam-angle), transparent 0 65%, #fbbf24 82%, #ea580c 92%, transparent 100%); mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; animation: border-beam-spin 3.5s linear infinite; }
+.border-beam:hover::after { opacity: 1; }
 @property --beam-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
 @keyframes border-beam-spin { to { --beam-angle: 360deg; } }
 .hero-glow { position: relative; isolation: isolate; }
