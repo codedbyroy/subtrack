@@ -33,7 +33,7 @@ label input, label select { margin-top: .4rem; }
 .tab:hover:not(.active) { background: #252321; }
 .tab-pill { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: #252321; }
 .overlay { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 1rem; background: #020617c9; }
-.modal { width: min(100%, 560px); max-height: 90vh; overflow: auto; border: 1px solid #38332e; border-radius: 1rem; background: #131316; padding: 1.5rem; box-shadow: 0 20px 80px #0008; }
+.modal { width: min(calc(100% - 2rem), 560px); max-height: min(90vh, 90dvh); overflow: auto; overscroll-behavior: contain; border: 1px solid #38332e; border-radius: 1rem; background: #131316; padding: 1.5rem; box-shadow: 0 20px 80px #0008; }
 .close { color: #a8a29e; font-size: 1.8rem; line-height: 1; }
 .alert { border: 1px solid #7f1d1d; border-radius: .75rem; background: #450a0a80; padding: .8rem; color: #fecaca; font-size: .875rem; }
 .preview-wrap { position: relative; }
