@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "SubTrack",
-  description: "Keep your recurring payments in view.",
+  title: "SubTrack | Your recurring money, in focus",
+  description: "Track subscriptions, bills and recharges in one clear view.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
