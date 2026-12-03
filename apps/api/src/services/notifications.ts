@@ -22,7 +22,8 @@ export async function sendEmail(to: string, subject: string, text: string): Prom
   }
   const brevoKey = process.env.BREVO_API_KEY;
   if (brevoKey) {
-    const senderEmail = process.env.SMTP_FROM ?? process.env.SMTP_USER ?? "no-reply@subtrack.in";
+    const rawSender = process.env.SMTP_FROM ?? process.env.SMTP_USER ?? "no-reply@subtrack.in";
+    const senderEmail = rawSender.match(/<([^>]+)>/)?.[1] ?? rawSender.trim();
     const response = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: { "api-key": brevoKey, "Content-Type": "application/json" },

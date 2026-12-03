@@ -21,7 +21,7 @@ export async function reminderRoutes(app: FastifyInstance) {
   });
   app.post("/reminders/test", async req => {
     const user = await db.user.findUniqueOrThrow({ where: { id: req.userId }, select: { email: true } });
-    const channel = await sendEmail(user.email, "SubTrack test reminder", "Your reminder emails are working.");
+    const channel = await sendEmail(user.email, "SubTrack sample reminder", "Your SubTrack email reminders are working.");
     return { ok: true, channel };
   });
   app.get("/reminders/logs", async req => db.reminderLog.findMany({ where: { recurringItem: { userId: req.userId } }, orderBy: { sentAt: "desc" } }));
