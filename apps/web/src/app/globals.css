@@ -28,7 +28,10 @@ input::placeholder { color: #64748b; }
 label { display: block; color: #cbd5e1; font-size: .8rem; font-weight: 600; }
 label input, label select { margin-top: .4rem; }
 .tab { border-radius: .6rem; padding: .6rem .8rem; color: #a8a29e; font-size: .8rem; font-weight: 600; }
-.tab:hover, .tab.active { background: #252321; color: white; }
+.tab { position: relative; isolation: isolate; }
+.tab:hover, .tab.active { color: white; }
+.tab:hover:not(.active) { background: #252321; }
+.tab-pill { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: #252321; }
 .overlay { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 1rem; background: #020617c9; }
 .modal { width: min(100%, 560px); max-height: 90vh; overflow: auto; border: 1px solid #38332e; border-radius: 1rem; background: #131316; padding: 1.5rem; box-shadow: 0 20px 80px #0008; }
 .close { color: #a8a29e; font-size: 1.8rem; line-height: 1; }
@@ -39,3 +42,15 @@ label input, label select { margin-top: .4rem; }
 body { font-variant-numeric: tabular-nums; }
 .panel { box-shadow: 0 18px 50px #0003; }
 [data-vaul-drawer] { background: #131316; }
+
+.spotlight-card { position: relative; isolation: isolate; overflow: hidden; }
+.spotlight-card::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(350px circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%), rgba(234, 110, 42, .18), transparent 70%); opacity: 0; transition: opacity .25s; }
+.spotlight-card:hover::before { opacity: 1; }
+.spotlight-content { position: relative; z-index: 1; height: 100%; }
+.border-beam::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; background: conic-gradient(from var(--beam-angle), transparent 0 75%, #ea8a42 85%, transparent 95%); mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; animation: border-beam-spin 5s linear infinite; }
+@property --beam-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes border-beam-spin { to { --beam-angle: 360deg; } }
+.hero-glow { position: relative; isolation: isolate; }
+.hero-glow::before { content: ""; position: absolute; z-index: -1; inset: 5% 20%; pointer-events: none; background: radial-gradient(ellipse, rgba(194, 91, 38, .2), transparent 65%); filter: blur(45px); animation: hero-breathe 6s ease-in-out infinite alternate; }
+@keyframes hero-breathe { from { opacity: .5; transform: scale(.9); } to { opacity: 1; transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .border-beam::after, .hero-glow::before { animation: none; } }
