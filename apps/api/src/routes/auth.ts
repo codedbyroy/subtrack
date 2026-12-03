@@ -6,10 +6,11 @@ import { hashPassword, verifyPassword } from "../auth/password";
 import { signAccessToken, verifyToken } from "../auth/jwt";
 import { requireAuth } from "../auth/middleware";
 import { RefreshStore } from "../auth/refreshStore";
+import { getRedisUrl } from "../lib/redisUrl";
 
 export async function authRoutes(app: FastifyInstance) {
   const db = new PrismaClient();
-  const redis = new Redis(process.env.REDIS_URL ?? "redis://127.0.0.1:6379", { lazyConnect: true });
+  const redis = new Redis(getRedisUrl(), { lazyConnect: true });
   const store = new RefreshStore(db, redis);
   app.addHook("onClose", async () => { await db.$disconnect(); redis.disconnect(); });
   const cookie = (reply: FastifyReply, token: string) => reply.setCookie("refreshToken", token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: process.env.NODE_ENV === "production" ? "none" : "strict", path: "/auth", maxAge: 604800 });
