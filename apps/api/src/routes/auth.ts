@@ -56,9 +56,6 @@ export async function authRoutes(app: FastifyInstance) {
     if (!input) return reply.code(400).send({ error: "Invalid credentials" });
     const user = await db.user.findUnique({ where: { email: input.email } });
     if (!user || !await verifyPassword(input.password, user.passwordHash)) return reply.code(401).send({ error: "Invalid credentials" });
-    if (user.notifyEmail !== false) {
-      void sendEmail(user.email, "SubTrack — Email Alerts Active", "You're signed in! Email reminders are active for 7 days before, 3 days before, and on the due date. You can turn them off anytime in Alerts.").catch(() => {});
-    }
     cookie(reply, await store.issue(user.id));
     return { accessToken: signAccessToken(user.id) };
   });
