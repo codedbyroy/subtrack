@@ -13,7 +13,7 @@ test("UPI link encodes payment details", () => {
 
 test("matches calendar windows in UTC", () => {
   const now = new Date("2026-12-03T23:00:00Z");
-  for (const days of [1, 3, 7]) assert.equal(reminderWindow(new Date(Date.UTC(2026, 11, 3 + days)), now), days);
+  for (const days of [0, 3, 7]) assert.equal(reminderWindow(new Date(Date.UTC(2026, 11, 3 + days)), now), days);
   assert.equal(reminderWindow(new Date("2026-12-05T00:00:00Z"), now), null);
 });
 
@@ -30,7 +30,7 @@ test("repeated scans do not send duplicate reminders", async () => {
   let created = false;
   let sent = 0;
   const db = {
-    recurringItem: { findMany: async () => [{ id: "item", nextDueAt: new Date("2026-12-04T00:00:00Z"), name: "Bill", currency: "INR", amount: 10, user: { email: "test@example.com" } }] },
+    recurringItem: { findMany: async () => [{ id: "item", nextDueAt: new Date("2026-12-03T00:00:00Z"), name: "Bill", currency: "INR", amount: 10, user: { email: "test@example.com" } }] },
     reminderLog: {
       create: async () => { if (created) throw new Prisma.PrismaClientKnownRequestError("duplicate", { code: "P2002", clientVersion: "test" }); created = true; return { id: "log" }; },
       update: async () => { sent++; },
