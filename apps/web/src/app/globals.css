@@ -54,3 +54,21 @@ body { font-variant-numeric: tabular-nums; }
 .hero-glow::before { content: ""; position: absolute; z-index: -1; inset: 5% 20%; pointer-events: none; background: radial-gradient(ellipse, rgba(194, 91, 38, .2), transparent 65%); filter: blur(45px); animation: hero-breathe 6s ease-in-out infinite alternate; }
 @keyframes hero-breathe { from { opacity: .5; transform: scale(.9); } to { opacity: 1; transform: scale(1.1); } }
 @media (prefers-reduced-motion: reduce) { .border-beam::after, .hero-glow::before { animation: none; } }
+
+/* Playful surfaces */
+.landing { background: #fff9eb; color: #352b29; }
+.landing-brand { font-size: 1.5rem; font-weight: 900; letter-spacing: -.06em; }
+.landing-brand span, .landing h1 span { color: #e77c35; }
+.landing-link { border: 2px solid #e8dccb; border-radius: 999px; padding: .6rem 1rem; font-size: .875rem; font-weight: 800; }
+.landing-tag { display: inline-block; border-radius: 999px; background: #ffe7b2; padding: .5rem .8rem; color: #a65427; font-size: .7rem; font-weight: 900; letter-spacing: .1em; }
+.squishy { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; border: 2px solid #352b29; border-radius: 1rem; background: #ffbd54; color: #352b29; font-weight: 800; box-shadow: 0 5px 0 #352b29; transition: transform .15s, box-shadow .15s, background-color .15s; }
+.squishy:hover { background: #ffd178; transform: translateY(-2px); box-shadow: 0 7px 0 #352b29; }
+.squishy:active { transform: translateY(4px); box-shadow: 0 1px 0 #352b29; }
+.landing-cta { padding: 1rem 1.5rem; font-size: 1rem; }
+.auth-card { border: 2px solid #352b29; border-radius: 1.75rem; background: #fff; box-shadow: 0 8px 0 #352b29; }
+.auth-toggle { display: flex; border-radius: 1rem; background: #f5eee3; padding: .3rem; }
+.auth-toggle-pill { position: absolute; inset: 0; border-radius: .75rem; background: #fff; box-shadow: 0 2px 5px #352b2920; }
+.landing label { color: #5d514a; }
+.landing input { border: 2px solid #eee3d4; border-radius: .8rem; background: #fffcf7; color: #352b29; padding: .85rem; }
+.landing input::placeholder { color: #a99a8b; }
+@media (prefers-reduced-motion: reduce) { .squishy { transition: none; } }

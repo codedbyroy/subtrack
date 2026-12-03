@@ -1,0 +1,34 @@
+"use client";
+
+import { motion, useReducedMotion } from "motion/react";
+import { Bell, Clapperboard, IndianRupee, Zap } from "lucide-react";
+
+export type MascotState = "idle" | "happy" | "typing" | "celebrate";
+
+export function PlayfulMascot({ state = "idle", compact = false }: { state?: MascotState; compact?: boolean }) {
+  const reduced = useReducedMotion();
+  const spring = { type: "spring" as const, stiffness: 420, damping: 14 };
+  const stickers = [
+    { Icon: IndianRupee, className: "left-[2%] top-[18%] bg-[#ffd76a] text-[#58360c]", delay: 0 },
+    { Icon: Bell, className: "right-[1%] top-[12%] bg-[#ffb1a5] text-[#6f2e35]", delay: .4 },
+    { Icon: Clapperboard, className: "bottom-[12%] left-[3%] bg-[#b8d8ff] text-[#284d79]", delay: .8 },
+    { Icon: Zap, className: "bottom-[17%] right-[2%] bg-[#c6ec9c] text-[#365a29]", delay: 1.2 },
+  ];
+  return <div className={`relative mx-auto ${compact ? "h-20 w-20" : "h-72 w-full max-w-md sm:h-96"}`} aria-hidden="true">
+    {!compact && stickers.map(({ Icon, className, delay }) => <motion.div key={delay} className={`absolute z-10 flex h-14 w-14 items-center justify-center rounded-2xl border-[3px] border-[#352b29] shadow-[0_5px_0_#352b29] sm:h-16 sm:w-16 ${className}`} animate={reduced ? {} : { y: [0, -10, 0], rotate: [-5, 5, -5] }} transition={{ duration: 3, delay, repeat: Infinity, ease: "easeInOut" }} whileHover={reduced ? {} : { scale: 1.15, rotate: 15 }}><Icon size={28} strokeWidth={2.5} /></motion.div>)}
+    <motion.div className="absolute inset-[12%] flex items-center justify-center" animate={reduced ? {} : { y: state === "celebrate" ? [0, -22, 0] : [0, -10, 0], rotate: state === "typing" ? -5 : state === "happy" ? 5 : 0 }} transition={state === "celebrate" ? { duration: .45, repeat: Infinity } : { y: { duration: 3, repeat: Infinity, ease: "easeInOut" }, rotate: spring }} whileHover={reduced ? {} : { scaleX: 1.08, scaleY: .92 }} whileTap={reduced ? {} : { scaleX: 1.15, scaleY: .85 }}>
+      <svg viewBox="0 0 240 220" className="h-full w-full overflow-visible" fill="none">
+        <ellipse cx="120" cy="200" rx="76" ry="10" fill="#342823" opacity=".14" />
+        <path d="M45 88c-15-5-24 5-21 18M195 88c15-5 24 5 21 18M80 174l-9 19M160 174l9 19" stroke="#352b29" strokeWidth="8" strokeLinecap="round" />
+        <rect x="44" y="45" width="152" height="132" rx="38" fill="#e99034" stroke="#352b29" strokeWidth="6" />
+        <path d="M47 85h146v54c0 21-17 38-38 38H84c-20 0-37-17-37-38V85Z" fill="#ffc45f" />
+        <path d="M47 85h146" stroke="#352b29" strokeWidth="6" />
+        <rect x="157" y="101" width="48" height="34" rx="14" fill="#ffad4a" stroke="#352b29" strokeWidth="6" /><circle cx="181" cy="118" r="4" fill="#352b29" />
+        <motion.g animate={reduced ? {} : { scaleY: [1, 1, .08, 1, 1] }} transition={{ duration: 4, times: [0, .88, .91, .94, 1], repeat: Infinity }} style={{ originY: "110px" }}><ellipse cx="92" cy="110" rx="6" ry="9" fill="#352b29" /><ellipse cx="133" cy="110" rx="6" ry="9" fill="#352b29" /></motion.g>
+        <circle cx="76" cy="125" r="8" fill="#f38e82" opacity=".7" /><circle cx="146" cy="125" r="8" fill="#f38e82" opacity=".7" />
+        {state === "typing" ? <circle cx="112" cy="132" r="5" fill="#352b29" /> : <path d={state === "happy" || state === "celebrate" ? "M101 130 Q112 148 124 130" : "M102 130 Q112 139 123 130"} stroke="#352b29" strokeWidth="5" strokeLinecap="round" />}
+        <path d="M77 44c3-19 19-30 37-30 19 0 35 11 38 30" fill="#ffe18b" stroke="#352b29" strokeWidth="6" /><path d="M113 22v17m-7-13h12m-12 5h9" stroke="#b87025" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    </motion.div>
+  </div>;
+}
