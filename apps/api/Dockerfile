@@ -10,9 +10,10 @@ RUN npm run build -w @subtrack/api
 
 FROM node:22-alpine
 WORKDIR /app
+RUN apk add --no-cache openssl
 ENV NODE_ENV=production
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/apps/api ./apps/api
 EXPOSE 4000
 WORKDIR /app/apps/api
-CMD ["node", "dist/index.js"]
+CMD ["sh", "-c", "../../node_modules/.bin/prisma migrate deploy && node dist/index.js"]
