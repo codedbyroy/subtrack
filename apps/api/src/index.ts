@@ -8,7 +8,8 @@ import { itemRoutes } from "./routes/items";
 
 const app = Fastify({ logger: true });
 
-app.register(cors, { origin: process.env.FRONTEND_URL || "http://localhost:3000", credentials: true });
+const frontendOrigin = (process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/+$/, "");
+app.register(cors, { origin: frontendOrigin, credentials: true });
 app.register(cookie);
 app.register(authRoutes);
 app.register(itemRoutes);
