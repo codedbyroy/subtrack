@@ -16,4 +16,4 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/apps/api ./apps/api
 EXPOSE 4000
 WORKDIR /app/apps/api
-CMD ["sh", "-c", "../../node_modules/.bin/prisma migrate deploy && node dist/index.js"]
+CMD ["sh", "-c", "../../node_modules/.bin/prisma db push --skip-generate && node dist/index.js"]
