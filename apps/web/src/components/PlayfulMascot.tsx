@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Bell, Clapperboard, IndianRupee, Zap } from "lucide-react";
 
@@ -31,4 +32,30 @@ export function PlayfulMascot({ state = "idle", compact = false }: { state?: Mas
       </svg>
     </motion.div>
   </div>;
+}
+
+
+const words = ["subscriptions.", "mobile recharges.", "utility bills.", "shared plans."];
+
+export function TypewriterText() {
+  const reduced = useReducedMotion();
+  const [word, setWord] = useState(0);
+  const [length, setLength] = useState(0);
+  const [deleting, setDeleting] = useState(false);
+  useEffect(() => {
+    if (reduced) return;
+    const full = length === words[word].length;
+    const timer = window.setTimeout(() => {
+      if (full && !deleting) setDeleting(true);
+      else if (deleting && length === 0) { setDeleting(false); setWord((word + 1) % words.length); }
+      else setLength(length + (deleting ? -1 : 1));
+    }, full && !deleting ? 1400 : deleting ? 45 : 90);
+    return () => window.clearTimeout(timer);
+  }, [word, length, deleting, reduced]);
+  return <span><span className="sr-only">subscriptions, mobile recharges, utility bills, and shared plans.</span><span aria-hidden="true">{reduced ? words[0] : words[word].slice(0, length)}<motion.span className="ml-1 inline-block text-[#b66a36]" animate={reduced ? {} : { opacity: [1, 0, 1] }} transition={{ duration: .8, repeat: Infinity }}>▏</motion.span></span></span>;
+}
+
+export function HoverSticker({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
+  const reduced = useReducedMotion();
+  return <motion.span aria-hidden="true" className={`absolute z-10 inline-flex whitespace-nowrap rounded-full border-2 border-[#744630] bg-[#ffd59a] px-2 py-1 text-xs font-black leading-none text-[#633c2b] shadow-[0_3px_0_#a45e36] ${className}`} animate={reduced ? {} : { y: [0, -5, 0], rotate: [-5, -2, -5] }} transition={{ y: { duration: 3, delay, repeat: Infinity, ease: "easeInOut" }, rotate: { duration: 3, delay, repeat: Infinity, ease: "easeInOut" }, default: { type: "spring", stiffness: 420, damping: 14 } }} whileHover={reduced ? {} : { scale: 1.22, rotate: 12, y: -4 }}>{children}</motion.span>;
 }

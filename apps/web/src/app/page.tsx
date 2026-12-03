@@ -1,6 +1,6 @@
 "use client";
 import { motion } from "motion/react";
-import { PlayfulMascot } from "../components/PlayfulMascot";
+import { HoverSticker, PlayfulMascot, TypewriterText } from "../components/PlayfulMascot";
 import { ArrowUpRight } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -16,8 +16,8 @@ export default function Home() {
     <div className="shell grid items-center gap-6 pb-16 pt-8 lg:min-h-[70vh] lg:grid-cols-2 lg:gap-12">
       <motion.section initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .5 }} className="text-center lg:text-left">
         <span className="landing-tag">✦ YOUR MONEY SIDEKICK</span>
-        <h1 className="mt-6 text-5xl font-black leading-[1.05] tracking-tight sm:text-7xl">Bills have met<br /><span>their match.</span></h1>
-        <p className="mt-5 text-lg text-[#71645b]">All your recurring payments, happily in one place.</p>
+        <h1 className="relative mt-10 text-4xl font-black leading-[1.1] tracking-tight sm:text-6xl">Make room for<br /><span className="text-[#a85d32]"><TypewriterText /></span><HoverSticker className="-top-5 left-[5%]">₹649</HoverSticker><HoverSticker className="-top-4 right-[3%] bg-[#ffb1a5]" delay={.4}>7d alert</HoverSticker><HoverSticker className="-bottom-5 left-[8%] bg-[#c6ec9c]" delay={.8}>UPI ⚡</HoverSticker><HoverSticker className="-bottom-5 right-[4%] bg-[#b8d8ff]" delay={1.2}>Split 4x</HoverSticker></h1>
+        <p className="mt-8 text-lg text-[#71645b]">All your recurring payments, happily in one place.</p>
         <button disabled={busy} onClick={() => { setMascot("celebrate"); void demo(); }} onMouseEnter={() => setMascot("happy")} onMouseLeave={() => setMascot("idle")} className="squishy landing-cta mt-8">Try Live Demo <ArrowUpRight size={20} /></button>
         {error && <p role="alert" className="alert mt-5">{error}</p>}
       </motion.section>

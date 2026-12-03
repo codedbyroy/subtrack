@@ -10,7 +10,7 @@ import { Drawer } from "vaul";
 import { Item, ItemType } from "../lib/api";
 
 export function SpotlightCard({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <motion.div className={`spotlight-card panel ${className}`} onMouseMove={event => { const rect = event.currentTarget.getBoundingClientRect(); event.currentTarget.style.setProperty("--spotlight-x", `${event.clientX - rect.left}px`); event.currentTarget.style.setProperty("--spotlight-y", `${event.clientY - rect.top}px`); }} whileHover={{ y: -3 }} whileTap={{ scale: 0.99 }} transition={{ type: "spring", stiffness: 380, damping: 30 }}><div className="spotlight-content">{children}</div></motion.div>;
+  return <motion.div className={`spotlight-card panel ${className}`} onMouseMove={event => { const rect = event.currentTarget.getBoundingClientRect(); event.currentTarget.style.setProperty("--spotlight-x", `${event.clientX - rect.left}px`); event.currentTarget.style.setProperty("--spotlight-y", `${event.clientY - rect.top}px`); }} whileHover={{ y: -6, scale: 1.015, boxShadow: "0 12px 32px rgba(184, 100, 48, 0.3)" }} whileTap={{ scale: 0.99 }} transition={{ type: "spring", stiffness: 420, damping: 22 }}><div className="spotlight-content">{children}</div></motion.div>;
 }
 
 export const money = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
